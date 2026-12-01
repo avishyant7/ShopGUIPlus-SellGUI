@@ -121,21 +121,24 @@ public final class CommandSellGUI implements TabExecutor {
             return true;
         }
 
-        CompletableFuture.runAsync(this.plugin::generateFiles).whenComplete((success, error) -> {
-            if (error != null) {
-                sender.sendMessage(ChatColor.RED + "An error occurred, please check the server console.");
-                error.printStackTrace();
-                return;
-            }
+        try {
+            this.plugin.generateFiles();
 
-            if (!this.plugin.getConfiguration().getBoolean("options.transaction_log.enabled", false)) this.plugin.closeLogger();
-            else if (this.plugin.fileLogger == null) this.plugin.initLogger();
+            if (!this.plugin.getConfiguration().getBoolean("options.transaction_log.enabled", false)) {
+                this.plugin.closeLogger();
+            } else if (this.plugin.fileLogger == null) {
+                this.plugin.initLogger();
+            }
 
             sendMessage(sender, "reloaded_config");
             if (sender instanceof Player player) {
                 PlayerHandler.playSound(player, "success");
             }
-        });
+        } catch (RuntimeException error) {
+            sender.sendMessage(ChatColor.RED + "An error occurred while reloading SellGUI. Check the server console.");
+            this.plugin.getLogger().log(java.util.logging.Level.SEVERE, "Failed to reload SellGUI configuration.", error);
+        }
+
         return true;
     }
 
