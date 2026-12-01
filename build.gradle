@@ -27,7 +27,7 @@ repositories {
 
 dependencies {
     compileOnly "io.papermc.paper:paper-api:26.2.build.135-stable"
-    compileOnly 'com.github.brcdev-minecraft:shopgui-api:3.2.0'
+    // Compile-time API only. ShopGUIPlus itself must be installed on the server (plugin.yml depend).\n    // This is not shaded into the SellGUI jar and does not install or duplicate ShopGUIPlus.\n    compileOnly 'com.github.brcdev-minecraft:shopgui-api:3.2.0'
     implementation "dev.triumphteam:triumph-gui:3.1.13"
     implementation 'org.bstats:bstats-bukkit:3.1.0'
     implementation "com.tcoded:FoliaLib:0.5.1"
