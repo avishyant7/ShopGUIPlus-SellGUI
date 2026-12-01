@@ -1,6 +1,6 @@
 ![](https://i.imgur.com/kKx5gUu.png)
 
-An addon for [ShopGUIPlus](https://www.spigotmc.org/resources/shopgui-1-7-1-16.6515/) that enables players to easily sell items in seconds, without having to go searching through the shops for them.
+An addon for [ShopGUIPlus](https://www.spigotmc.org/resources/shopgui-1-7-1-16.6515/) that enables players to easily sell items in seconds, without having to go searching through the shops for them.\n\n**Dependency:** Install the ShopGUIPlus plugin on your server. SellGUI declares `ShopGUIPlus` as a hard dependency in `plugin.yml`. The `shopgui-api` Gradle dependency is compile-time only: it is not bundled into the SellGUI jar and does not need to be installed separately. API 3.2.0 targets ShopGUI+ 1.111.0 and newer; use a matching API version if targeting an older ShopGUI+ release.
 
 ![](https://i.imgur.com/P6mPXDK.gif)
 
