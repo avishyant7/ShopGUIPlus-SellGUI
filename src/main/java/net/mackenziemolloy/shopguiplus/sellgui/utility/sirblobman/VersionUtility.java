@@ -5,7 +5,6 @@ import java.util.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Server;
 
 public final class VersionUtility {
 
@@ -35,14 +34,9 @@ public final class VersionUtility {
      * @return The current NMS version of the server (Example: 1_16_R3)
      */
     public static @NotNull String getNetMinecraftServerVersion() {
-        Server server = Bukkit.getServer();
-        Class<? extends Server> serverClass = server.getClass();
-        Package serverPackage = serverClass.getPackage();
-        String serverPackageName = serverPackage.getName();
-
-        int lastPeriodIndex = serverPackageName.lastIndexOf('.');
-        int nextIndex = (lastPeriodIndex + 2);
-        return serverPackageName.substring(nextIndex);
+        // CraftBukkit package names are no longer versioned on modern server releases.
+        // Use Bukkit's public version string instead of parsing implementation packages.
+        return getMinecraftVersion();
     }
 
     /**
