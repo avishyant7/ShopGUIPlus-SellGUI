@@ -30,7 +30,6 @@ public final class SellGUI extends JavaPlugin {
     private static SellGUI instance;
     private static PlatformScheduler scheduler;
     public Logger fileLogger;
-    private FileHandler handler;
     private String version;
 
     public boolean compatible = false;
@@ -52,7 +51,7 @@ public final class SellGUI extends JavaPlugin {
 
         checkCompatibility();
 
-        this.version = VersionUtility.getNetMinecraftServerVersion();
+        this.version = VersionUtility.getMinecraftVersion();
         logger.info("Your server is running version '" + this.version + "'.");
 
         generateFiles();
@@ -66,12 +65,20 @@ public final class SellGUI extends JavaPlugin {
         logger.info("*-*");
     }
 
+    @Override
+    public void onDisable() {
+        closeLogger();
+        instance = null;
+        scheduler = null;
+    }
+
     public void checkCompatibility() {
         try {
             Class.forName("net.brcdev.shopgui.shop.item.ShopItem");
             compatible = true;
         } catch (ReflectiveOperationException ex) {
             compatible = false;
+            getLogger().severe("ShopGUI+ API compatibility check failed. Ensure a supported ShopGUI+ version is installed.");
         }
     }
 
@@ -80,18 +87,18 @@ public final class SellGUI extends JavaPlugin {
             return;
         }
 
+        closeLogger();
         try {
             File logFile = FileUtils.loadFile("transaction.log");
-            FileHandler handler = new FileHandler(logFile.getAbsolutePath(), true);
-            handler.setFormatter(new LogFormatter());
-            this.handler = handler;
+            FileHandler fileHandler = new FileHandler(logFile.getAbsolutePath(), true);
+            fileHandler.setFormatter(new LogFormatter());
 
             Logger logger = Logger.getLogger("SellGUIFileLogger");
             logger.setUseParentHandlers(false);
-            logger.addHandler(handler);
+            logger.addHandler(fileHandler);
             this.fileLogger = logger;
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException | RuntimeException ex) {
+            getLogger().log(Level.SEVERE, "Could not initialize transaction logging.", ex);
         }
     }
 
@@ -155,8 +162,12 @@ public final class SellGUI extends JavaPlugin {
         try {
             this.configuration.load(configFile);
 
-            InputStream jarConfig = getResource("config.yml");
-            this.configuration.syncWithConfig(configFile, jarConfig, "stupid_option");
+            try (InputStream jarConfig = getResource("config.yml")) {
+                if (jarConfig == null) {
+                    throw new IOException("Missing bundled config.yml resource.");
+                }
+                this.configuration.syncWithConfig(configFile, jarConfig, "stupid_option");
+            }
         } catch (IOException | InvalidConfigurationException ex) {
             Logger logger = getLogger();
             logger.log(Level.SEVERE, "Failed to load the 'config.yml' file due to an error:", ex);
